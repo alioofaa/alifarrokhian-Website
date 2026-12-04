@@ -136,7 +136,7 @@
       void hero.offsetWidth;
       if (bars[k]) bars[k].classList.add('on');
       var s = slides[k];
-      if (cap && s) { var a = $('.ht', cap); a.textContent = s.getAttribute('data-title'); a.href = s.getAttribute('data-href'); $('[data-type]', cap).textContent = s.getAttribute('data-type') + ' · ' + (s.getAttribute('data-role') || 'Gaffer'); var no = $('[data-no]', cap); if (no) no.textContent = (k < 9 ? '0' : '') + (k + 1) + ' / ' + (slides.length < 10 ? '0' : '') + slides.length; }
+      if (cap && s) { var a = $('.ht', cap); a.textContent = s.getAttribute('data-title'); a.href = s.getAttribute('data-href'); $('[data-type]', cap).textContent = s.getAttribute('data-type'); var no = $('[data-no]', cap); if (no) no.textContent = (k < 9 ? '0' : '') + (k + 1) + ' / ' + (slides.length < 10 ? '0' : '') + slides.length; }
     };
     var step = function (d) { show((i + d + slides.length) % slides.length); start(); };
     $$('[data-hprev]', hero).forEach(function (b) { b.addEventListener('click', function () { step(-1); }); });
