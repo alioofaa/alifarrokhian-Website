@@ -452,3 +452,53 @@ body.noscroll{overflow:hidden}
 .credgrid div{display:flex;flex-direction:column;gap:3px}
 .credgrid span{font-size:11px;color:#8f8f8f}
 .credgrid b{font-weight:400}
+
+/* ===== v3: everything a touch smaller & finer ===== */
+body{font-size:14px}
+.site-head{padding:26px 40px;font-size:12.5px}
+.wrap{padding-left:40px;padding-right:40px}
+.intro{padding:52px 40px 30px}
+.intro p{font-size:19px;max-width:560px}
+.lab{font-size:11.5px;margin-bottom:22px}
+.lab-big .allwork{font-size:13px}
+.hero{height:min(740px,84vh)}
+.hero-foot{left:40px;right:40px;bottom:26px}
+.hero-cap .ht{font-size:clamp(22px,2.6vw,36px)}
+.hero-cap .hs{font-size:11px}
+.harr{width:34px;height:34px}
+.grid3{gap:34px 12px}
+.card .meta{font-size:12px;margin-top:11px}
+.p-hero{height:min(660px,72vh)}
+.p-info{padding:56px 40px 0}
+.p-info h1{font-size:34px}
+.next .lbl b{font-size:30px}
+.pill{min-height:46px;padding:0 24px;font-size:13px}
+.site-foot{padding:34px 40px 40px;font-size:12px}
+.credits{font-size:12.5px}
+/* about: compact */
+.about{padding:56px 40px 0;gap:20px}
+.about .portrait{grid-column:1/span 3}
+.about .portrait img{aspect-ratio:4/5}
+.about .txt{grid-column:5/span 7;padding-top:0}
+.lead{font-size:21px;line-height:1.45}
+.about .body{font-size:14px;line-height:1.7}
+.row{font-size:13px;padding:12px 0}
+/* contact card */
+.cv-a.half .cva{width:min(660px,100%);padding:42px 44px 36px;border-radius:18px}
+.cv-a.half .cva h2{font-size:clamp(30px,3.6vw,46px)}
+.cv-a.half .cva .bigmail{font-size:clamp(16px,2vw,22px)}
+.cv-a.half .cva .cols a{font-size:13px}
+.vframe .cv-a.half .cva h2{font-size:46px}
+@media (max-width:900px){
+  .about .portrait{grid-column:1/span 6}
+  .about .txt{grid-column:1/-1}
+}
+@media (max-width:700px){
+  .wrap,.site-head,.intro,.about,.p-info,.back,.gctl{padding-left:20px;padding-right:20px}
+  .hero-foot{left:20px;right:20px}
+  .intro p{font-size:17px}
+  .lead{font-size:19px}
+  .p-info h1{font-size:28px}
+  .next .lbl b{font-size:24px}
+  .about .portrait{grid-column:1/span 8;max-width:190px}
+}
