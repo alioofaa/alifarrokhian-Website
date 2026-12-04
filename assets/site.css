@@ -502,3 +502,4 @@ body{font-size:14px}
   .next .lbl b{font-size:24px}
   .about .portrait{grid-column:1/span 8;max-width:190px}
 }
+.cv-a.half .cva .cols{padding-bottom:4px}
