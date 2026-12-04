@@ -2,6 +2,35 @@
 AddType image/avif .avif
 ErrorDocument 404 /404.html
 Options -Indexes
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # always https
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# old WordPress links -> new pages
+RedirectMatch 301 ^/project/geister/?$ /work/geister/
+RedirectMatch 301 ^/project/papa-sao/?$ /work/papa-sao/
+RedirectMatch 301 ^/project/siemens/?$ /work/siemens/
+RedirectMatch 301 ^/project/riot-games/?$ /work/riot-games/
+RedirectMatch 301 ^/project/ayen-gl/?$ /work/ayen/
+RedirectMatch 301 ^/project/porsche-mission-x-press-footage/?$ /work/porsche-mission-x/
+RedirectMatch 301 ^/project/air-up/?$ /work/air-up/
+RedirectMatch 301 ^/project/sparkasse/?$ /work/sparkasse/
+RedirectMatch 301 ^/project/bugatti-gold/?$ /work/bugatti-gold/
+RedirectMatch 301 ^/project/zalando/?$ /work/zalando/
+RedirectMatch 301 ^/project/ungeduld-des-herzens/?$ /work/ungeduld-des-herzens/
+RedirectMatch 301 ^/project/xjazz-festival/?$ /work/xjazz/
+RedirectMatch 301 ^/project/yourzone-dazn/?$ /work/dazn/
+RedirectMatch 301 ^/project/.*$ /work/
+RedirectMatch 301 ^/(works|portfolio|project-us)/?$ /work/
+RedirectMatch 301 ^/(about-me)/?$ /about/
+RedirectMatch 301 ^/(photographs|photoghraph|col-3)/?$ /photography/
+RedirectMatch 301 ^/(home|home-2|contac)/?$ /
 
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml
@@ -11,7 +40,7 @@ Options -Indexes
   ExpiresActive On
   ExpiresByType image/avif "access plus 1 year"
   ExpiresByType image/jpeg "access plus 1 year"
-  ExpiresByType text/css "access plus 1 week"
-  ExpiresByType application/javascript "access plus 1 week"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
   ExpiresByType text/html "access plus 0 seconds"
 </IfModule>
