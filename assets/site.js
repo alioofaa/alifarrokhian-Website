@@ -3,6 +3,24 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  /* ---------- preview: project page follows the stills order from the tool ---------- */
+  if (document.documentElement.hasAttribute('data-preview')) {
+    var hero = $('.p-hero[data-n]');
+    if (hero) {
+      var slugM = location.pathname.match(/work\/([^\/]+)\//), so = null;
+      try { so = slugM && JSON.parse(localStorage.getItem('stills:' + slugM[1]) || 'null'); } catch (e) {}
+      if (so) {
+        var slots = [hero].concat($$('.st[data-n]')), by2 = {};
+        slots.forEach(function (s) { by2[s.getAttribute('data-n')] = { html: $('picture', s).outerHTML, full: s.getAttribute('data-full') }; });
+        var vis2 = so.order.filter(function (n) { return so.hidden.indexOf(n) < 0 && by2[n]; });
+        slots.forEach(function (s, i) {
+          var n = vis2[i];
+          if (n == null) { var par = s.parentNode; s.remove(); if (par.classList.contains('pair') && !par.children.length) par.remove(); return; }
+          $('picture', s).outerHTML = by2[n].html; s.setAttribute('data-n', n); if (s.hasAttribute('data-full')) s.setAttribute('data-full', by2[n].full);
+        });
+      }
+    }
+  }
   /* ---------- preview: photo order chosen in the tool ---------- */
   function poState() { try { return JSON.parse(localStorage.getItem('photoOrder') || 'null'); } catch (e) { return null; } }
   if (document.documentElement.hasAttribute('data-preview')) {
@@ -415,11 +433,11 @@
   })();
 
   /* ---------- photo order tool ---------- */
-  var tool = $('[data-potool]');
-  if (tool) (function () {
+  $$('[data-potool]').forEach(function (tool) {
+    var KEY = tool.getAttribute('data-key') || 'photoOrder', LABEL = tool.getAttribute('data-label') || 'PHOTO ORDER';
     var list = $('[data-po-list]', tool), status = $('[data-po-status]', tool), HOME = +tool.getAttribute('data-home') || 15;
     var items = function () { return $$('.po', list); };
-    var st = poState();
+    var st = null; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
     if (st) {
       var by = {}; items().forEach(function (e) { by[e.getAttribute('data-n')] = e; });
       st.order.forEach(function (n) { if (by[n]) list.appendChild(by[n]); });
@@ -439,7 +457,7 @@
       var h = items().filter(function (e) { return e.classList.contains('hid'); }).map(function (e) { return e.getAttribute('data-n'); });
       return { order: o, hidden: h };
     }
-    function save(msg) { try { localStorage.setItem('photoOrder', JSON.stringify(data())); } catch (e) {} number(); if (msg) say(msg); }
+    function save(msg) { try { localStorage.setItem(KEY, JSON.stringify(data())); } catch (e) {} number(); if (msg) say(msg); }
     var sayT; function say(m) { status.textContent = m; clearTimeout(sayT); sayT = setTimeout(function () { status.textContent = ''; }, 2600); }
     number();
     function flip(fn) {
@@ -455,13 +473,13 @@
     }
     list.addEventListener('click', function (e) {
       var it = e.target.closest('.po'); if (!it) return;
-      if (e.target.closest('.po-eye')) { it.classList.toggle('hid'); save(it.classList.contains('hid') ? 'Hidden from the galleries' : 'Shown again'); }
+      if (e.target.closest('.po-eye')) { it.classList.toggle('hid'); save(it.classList.contains('hid') ? 'Hidden' : 'Shown again'); }
       if (e.target.closest('.po-top')) { flip(function () { list.insertBefore(it, list.firstChild); }); save('Moved to first place'); }
     });
-    $('[data-po-reset]', tool).addEventListener('click', function () { try { localStorage.removeItem('photoOrder'); } catch (e) {} location.reload(); });
+    $('[data-po-reset]', tool).addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); });
     $('[data-po-copy]', tool).addEventListener('click', function () {
       var d = data(), vis = d.order.filter(function (n) { return d.hidden.indexOf(n) < 0; });
-      var txt = 'PHOTO ORDER: ' + vis.join(',') + (d.hidden.length ? ' | HIDDEN: ' + d.hidden.join(',') : '');
+      var txt = LABEL + ': ' + vis.join(',') + (d.hidden.length ? ' | HIDDEN: ' + d.hidden.join(',') : '');
       var done = function () { say('Copied — paste it into the chat with Claude'); };
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(done, function () { window.prompt('Copy this and send it to Claude:', txt); });
     });
@@ -511,7 +529,7 @@
     }, { passive: false });
     list.addEventListener('touchend', end); list.addEventListener('touchcancel', end);
     list.addEventListener('contextmenu', function (e) { if (e.target.closest('.po')) e.preventDefault(); });
-  })();
+  });
 
   /* ---------- preview: magic chooser + project font ---------- */
   var MNAMES = { 'p-sweep': 'Spot sweep', 'p-pan': 'Moving head', 'p-bar': 'Light bar', 'p-follow': 'Flashlight', 'p-rows': 'Row spot', 's-glow': 'Sparkle + glow', 's-surface': 'Sparkle + top light', 's-spot': 'Sparkle + spot', 's-rim': 'Sparkle + rim', glow: 'Backlight', ring: 'Halo', tube: 'Under-glow', neon: 'Neon edge', sun: 'Sunset', spark: 'Sparkle', paint: 'Light painting', hmi: 'HMI strike', haze: 'Haze & HMI', rgb: 'RGB painting', kelvin: 'Kelvin painting', sign: 'Light signature', doors: 'Barn doors', bounce: 'Bounce', gobo: 'Window gobo', storm: 'Lightning FX', bulb: 'Practical', none: 'Off' };
@@ -534,4 +552,26 @@
     addEventListener('mousemove', function (e) { if (!down) return; var dx = e.pageX - x0; moved = Math.max(moved, Math.abs(dx)); if (moved > 5) s._dragged = true; s.scrollLeft = l0 - dx; });
     addEventListener('mouseup', function () { if (!down) return; down = false; s.classList.remove('grab'); setTimeout(function () { s._dragged = false; }, 0); });
   });
+
+  /* ---------- stills order: project picker + copy all ---------- */
+  var pick = $('[data-so-pick]');
+  if (pick) {
+    var show = function (slug) { $$('.potool.so').forEach(function (t) { t.hidden = t.getAttribute('data-slug') !== slug; }); try { localStorage.setItem('soPick', slug); } catch (e) {} };
+    var last = null; try { last = localStorage.getItem('soPick'); } catch (e) {}
+    var q = (location.search.match(/[?&]p=([^&]+)/) || [])[1];
+    if (q) last = decodeURIComponent(q);
+    if (last && $('.potool.so[data-slug="' + last + '"]')) pick.value = last;
+    show(pick.value); pick.addEventListener('change', function () { show(pick.value); });
+    $('[data-so-all]').addEventListener('click', function () {
+      var out = [];
+      $$('.potool.so').forEach(function (t) {
+        var d = null; try { d = JSON.parse(localStorage.getItem(t.getAttribute('data-key')) || 'null'); } catch (e) {}
+        if (!d) return;
+        var vis = d.order.filter(function (n) { return d.hidden.indexOf(n) < 0; });
+        out.push(t.getAttribute('data-label') + ': ' + vis.join(',') + (d.hidden.length ? ' | HIDDEN: ' + d.hidden.join(',') : ''));
+      });
+      var txt = out.length ? out.join('\n') : 'STILLS: no changes';
+      (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { var b = $('[data-so-all]'); var o = b.textContent; b.textContent = out.length ? 'Copied ' + out.length + ' project' + (out.length > 1 ? 's' : '') + ' ✓' : 'Nothing changed yet'; setTimeout(function () { b.textContent = o; }, 2200); }, function () { window.prompt('Copy this and send it to Claude:', txt); });
+    });
+  }
 })();
