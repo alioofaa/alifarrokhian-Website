@@ -1318,3 +1318,6 @@ body{font-family:var(--sans);font-size:14.5px;font-feature-settings:normal;lette
 /* images: no saving via drag, long-press or selection */
 img,picture,.slide,.pf,#lightbox{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 img{-webkit-user-drag:none;user-drag:none}
+/* trick a bit faster */
+.cv-mini.rv-spark .mini{animation-duration:.58s}
+.cv-mini.open .bcard>.bn{animation-duration:.4s;animation-delay:.18s}.cv-mini.open .bcard>.bl{animation-duration:.4s;animation-delay:.24s}

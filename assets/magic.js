@@ -102,12 +102,13 @@
   function tipNow() { return tipOf(M.w); }
 
   /* ---------- the loop ---------- */
+  var SPEED = .68; /* < 1 = faster trick */
   function frame(now) {
     var ctx = M.ctx; ctx.clearRect(0, 0, M.W, M.H);
     var st = M.steps[0];
     if (st) {
       if (st.t0 == null) { st.t0 = now; if (st.start) st.start(); }
-      var p = st.d ? Math.min(1, (now - st.t0) / st.d) : 1;
+      var p = st.d ? Math.min(1, (now - st.t0) / (st.d * SPEED)) : 1;
       if (st.f) st.f(p, now);
       if (p >= 1) { M.steps.shift(); if (st.done) st.done(); }
     }
