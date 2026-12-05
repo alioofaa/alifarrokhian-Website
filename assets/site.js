@@ -513,7 +513,7 @@
   })();
 
   /* ---------- preview: magic chooser + project font ---------- */
-  var MNAMES = { spark: 'Sparkle', paint: 'Light painting', hmi: 'HMI strike', haze: 'Haze & HMI', rgb: 'RGB painting', kelvin: 'Kelvin painting', sign: 'Light signature', doors: 'Barn doors', bounce: 'Bounce', gobo: 'Window gobo', storm: 'Lightning FX', bulb: 'Practical', none: 'Off' };
+  var MNAMES = { 'p-sweep': 'Spot sweep', 'p-pan': 'Moving head', 'p-bar': 'Light bar', 'p-follow': 'Flashlight', 'p-rows': 'Row spot', 's-glow': 'Sparkle + glow', 's-surface': 'Sparkle + top light', 's-spot': 'Sparkle + spot', 's-rim': 'Sparkle + rim', glow: 'Backlight', ring: 'Halo', tube: 'Under-glow', neon: 'Neon edge', sun: 'Sunset', spark: 'Sparkle', paint: 'Light painting', hmi: 'HMI strike', haze: 'Haze & HMI', rgb: 'RGB painting', kelvin: 'Kelvin painting', sign: 'Light signature', doors: 'Barn doors', bounce: 'Bounce', gobo: 'Window gobo', storm: 'Lightning FX', bulb: 'Practical', none: 'Off' };
   function markMagic() { var k = magicKind(); $$('[data-magicstate]').forEach(function (e) { e.textContent = MNAMES[k] || k; }); $$('[data-usemagic]').forEach(function (b) { var on = b.getAttribute('data-usemagic') === k; b.classList.toggle('ghost', !on); b.textContent = on ? 'On the site ✓' : 'Use on site'; }); }
   $$('[data-try]').forEach(function (b) { b.addEventListener('click', function (e) { window.__magicTry(b.getAttribute('data-try'), e); }); });
   $$('[data-usemagic]').forEach(function (b) { b.addEventListener('click', function () { try { localStorage.setItem('magic', b.getAttribute('data-usemagic')); } catch (e) {} markMagic(); }); });
@@ -521,4 +521,8 @@
   function markPf() { var b2 = document.documentElement.classList.contains('pf-b'); $$('[data-pf]').forEach(function (a) { a.toggleAttribute('aria-current', (a.getAttribute('data-pf') === 'b') === b2); }); }
   $$('[data-pf]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); var b2 = a.getAttribute('data-pf') === 'b'; document.documentElement.classList.toggle('pf-b', b2); try { localStorage.setItem('pf', b2 ? 'b' : 'a'); } catch (x) {} markPf(); }); });
   markPf();
+
+  /* ---------- header follows on scroll ---------- */
+  var head = $('.site-head');
+  if (head) { var onS = function () { head.classList.toggle('scrolled', (window.scrollY || 0) > 24); }; addEventListener('scroll', onS, { passive: true }); onS(); }
 })();

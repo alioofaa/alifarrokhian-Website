@@ -70,8 +70,8 @@
 
   /* ---------- particles ---------- */
   function sp(x, y, o) { M.parts.push({ x: x, y: y, vx: o.vx || 0, vy: o.vy || 0, l: 0, L: o.L || 50, s: o.s || 2, g: o.g == null ? .05 : o.g, c: o.c || '255,214,150', k: o.k || 'dot', dr: o.dr || .97, gr: o.gr || 0, rot: rnd() * 6, a: o.a == null ? 1 : o.a }); }
-  function burst(x, y, n, v, up, col) { for (var i = 0; i < n; i++) { var a = rnd() * PI2, s = v * (.25 + rnd() * .9); sp(x, y, { vx: Math.cos(a) * s, vy: Math.sin(a) * s - (up || 0), L: 34 + rnd() * 56, s: .8 + rnd() * 2.4, k: rnd() < .28 ? 'star' : 'dot', c: col || GOLD[(rnd() * 4) | 0], dr: .955 }); } }
-  function sprinkle(x, y, n, col) { for (var i = 0; i < n; i++) sp(x + (rnd() - .5) * 6, y + (rnd() - .5) * 6, { vx: (rnd() - .5) * 1.4, vy: (rnd() - .2) * 1.2, L: 24 + rnd() * 30, s: .6 + rnd() * 1.6, k: rnd() < .2 ? 'star' : 'dot', c: col || GOLD[(rnd() * 4) | 0], g: .03 }); }
+  function burst(x, y, n, v, up, col) { if (M.min) { for (var j = 0; j < 7; j++) { var aa = rnd() * PI2, ss = 1.2 + rnd() * 1.6; sp(x, y, { vx: Math.cos(aa) * ss, vy: Math.sin(aa) * ss, L: 22 + rnd() * 14, s: 1.1, c: '255,150,90', g: 0, dr: .9 }); } return; } for (var i = 0; i < n; i++) { var a = rnd() * PI2, s = v * (.25 + rnd() * .9); sp(x, y, { vx: Math.cos(a) * s, vy: Math.sin(a) * s - (up || 0), L: 34 + rnd() * 56, s: .8 + rnd() * 2.4, k: rnd() < .28 ? 'star' : 'dot', c: col || GOLD[(rnd() * 4) | 0], dr: .955 }); } }
+  function sprinkle(x, y, n, col) { if (M.min) return; for (var i = 0; i < n; i++) sp(x + (rnd() - .5) * 6, y + (rnd() - .5) * 6, { vx: (rnd() - .5) * 1.4, vy: (rnd() - .2) * 1.2, L: 24 + rnd() * 30, s: .6 + rnd() * 1.6, k: rnd() < .2 ? 'star' : 'dot', c: col || GOLD[(rnd() * 4) | 0], g: .03 }); }
   function haze(x, y, n, spread, life, alpha) { for (var i = 0; i < n; i++) sp(x + (rnd() - .5) * spread, y + (rnd() - .5) * spread * .6, { vx: .3 + rnd() * .9, vy: (rnd() - .5) * .4, L: life || 160, s: 50 + rnd() * 70, gr: .35, k: 'smoke', c: rnd() < .5 ? '190,190,200' : '160,160,172', g: 0, dr: .995, a: alpha || .22 }); }
   function star(ctx, x, y, r, rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath(); for (var i = 0; i < 4; i++) { ctx.rotate(PI / 2); ctx.moveTo(0, 0); ctx.quadraticCurveTo(r * .12, r * .12, 0, r); ctx.quadraticCurveTo(-r * .12, r * .12, 0, 0); } ctx.fill(); ctx.restore(); }
 
@@ -138,8 +138,8 @@
     var w = M.w;
     if (w.o > 0) {
       M.wand.style.opacity = w.o; M.wand.style.transform = 'translate(' + w.x.toFixed(1) + 'px,' + w.y.toFixed(1) + 'px) rotate(' + w.a.toFixed(1) + 'deg) scale(' + w.s + ')';
-      var t = tipOf(w), gr = 10 + M.glow * 26;
-      glowAt(t.x, t.y, gr, M.glowC, (.55 + M.glow * .4) * w.o);
+      var t = tipOf(w), gr = M.min ? 8 : 10 + M.glow * 26;
+      glowAt(t.x, t.y, gr, M.glowC, (M.min ? .4 : .55 + M.glow * .4) * w.o);
       if (M.emit) sprinkle(t.x, t.y, M.emit, M.emitC);
     } else M.wand.style.opacity = 0;
     if (M.steps.length || parts.length || M.flash > .01 || M.full > .01 || M.trailA > 0 || w.o > 0 || M.fx.length) M.raf = requestAnimationFrame(frame);
@@ -193,7 +193,7 @@
     card.style.setProperty('--mx', ((ox == null ? cx : ox) - cx) + 'px'); card.style.setProperty('--my', ((oy == null ? cy : oy) - cy) + 'px');
     el.classList.remove('pre'); el.classList.add('rv-' + kind);
   }
-  var RV = ['rv-spark', 'rv-paint', 'rv-hat', 'rv-abra', 'rv-light', 'rv-flip', 'rv-strobe', 'rv-warm', 'rv-cold'];
+  var RV = ['rv-spark', 'rv-paint', 'rv-hat', 'rv-abra', 'rv-light', 'rv-flip', 'rv-strobe', 'rv-warm', 'rv-cold', 'rv-rise'];
 
   /* ---------- common steps ---------- */
   function appearStep(S) { return { d: 180, start: function () { setTip(S.x, S.y, 25); M.emit = 2; burst(S.x, S.y, 26, 3); }, f: function (p) { M.w.o = p; M.w.s = .6 + .4 * eOut(p); } }; }
@@ -431,8 +431,8 @@
       var b = pos(), c = kel(2200);
       if (st.on > 0) {
         var fl = st.on * (.92 + .08 * Math.sin(now * .05) * Math.sin(now * .013));
-        glowAt(b.x, b.y + 62, 64, c, .65 * fl); glowAt(b.x, b.y + 62, 16, '255,240,210', .9 * fl);
-        pool(b.x, C.cy + 20, C.r.width * .9, C.r.height * .75, c, .2 * fl);
+        glowAt(b.x, b.y + 62, st.rv ? 40 : 64, c, .65 * fl); glowAt(b.x, b.y + 62, 16, '255,240,210', .9 * fl);
+        if (!st.rv) pool(b.x, C.cy + 20, C.r.width * .9, C.r.height * .75, c, .2 * fl);
       }
       M.pend.style.transform = 'translate(' + C.cx + 'px,0) rotate(' + st.sw.toFixed(2) + 'deg)';
       return st.alive !== false;
@@ -445,10 +445,77 @@
           var t = (now - st.t0) / 1000; st.sw = 9 * Math.exp(-2.2 * t) * Math.sin(t * 6.5);
           st.on = p < .35 ? (rnd() < .5 ? .9 : .15) * p * 3 : Math.min(1, .7 + p * .3);
           if (st.on > .3) M.pend.classList.add('lit');
-          if (p > .45 && !this.rv) { this.rv = 1; reveal(el, 'warm'); } } },
+          if (p > .45 && !this.rv) { this.rv = 1; st.rv = 1; reveal(el, 'warm'); } } },
       leaveStep(700, function (e) { var t = (performance.now() - st.t0) / 1000; st.sw = 9 * Math.exp(-2.2 * t) * Math.sin(t * 6.5); }),
       { d: 700, f: function (p) { st.on = 1 - p; M.pend.style.opacity = 1 - p; }, done: function () { st.alive = false; M.pend.classList.remove('lit'); } }];
   };
+
+
+  /* ================== practical → LED, light goes behind the card ================== */
+  var PBULB = '<svg viewBox="0 0 52 82" width="52" height="82" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+    '<rect x="17" y="0" width="18" height="15" rx="2" fill="#1c1c1c" stroke="#3a3a3a"/><path d="M17 5h18M17 10h18" stroke="#2e2e2e"/>' +
+    '<path d="M19 15 h14 v6 c 9 5, 15 14, 15 26 c 0 13, -10 23, -22 23 c -12 0, -22 -10, -22 -23 c 0 -12, 6 -21, 15 -26 z" class="pg" fill="rgba(255,255,255,.04)" stroke="#d9d9d9" stroke-width="1.3"/>' +
+    '<path d="M23 21 v18 M29 21 v18" stroke="#6d6d6d" stroke-width="1"/><path class="pf" d="M23 39 q3 8 6 0" stroke="#8a6a40" stroke-width="1.4"/></svg>';
+  function lite(el, v, C) {
+    var s = $('.lite', el);
+    if (!s) { s = document.createElement('div'); s.className = 'lite'; s.setAttribute('aria-hidden', 'true');
+      s.innerHTML = '<i class="l-cord"></i><div class="l-bulb">' + PBULB + '</div><i class="l-form"></i><div class="l-back"><svg><rect pathLength="1"/></svg></div>'; el.insertBefore(s, el.firstChild); }
+    s.className = 'lite v-' + v;
+    var back = $('.l-back', s), pad = v === 'neon' ? 4 : 0;
+    back.style.left = (C.r.left - pad) + 'px'; back.style.top = (C.r.top - pad) + 'px'; back.style.width = (C.r.width + pad * 2) + 'px'; back.style.height = (C.r.height + pad * 2) + 'px';
+    var rect = $('rect', back); rect.setAttribute('x', 1); rect.setAttribute('y', 1); rect.setAttribute('width', C.r.width + pad * 2 - 2); rect.setAttribute('height', C.r.height + pad * 2 - 2); rect.setAttribute('rx', 18);
+    $('svg', back).setAttribute('width', C.r.width + pad * 2); $('svg', back).setAttribute('height', C.r.height + pad * 2);
+    var o = { s: s, cord: $('.l-cord', s), bulb: $('.l-bulb', s), form: $('.l-form', s), back: back };
+    o.cord.style.cssText = ''; o.bulb.style.cssText = ''; o.form.style.cssText = ''; o.bulb.classList.remove('on');
+    return o;
+  }
+  function practical(v) {
+    return function (el, C) {
+      var L = lite(el, v, C), by = Math.max(40, C.r.top - 130), bx = C.cx, gy = by + 47;   // gy: centre of the glass
+      var at = function (e, x, y, sc, op) { e.style.transform = 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + sc + ')'; if (op != null) e.style.opacity = op; };
+      var target = v === 'tube' ? { x: C.cx, y: C.r.bottom } : v === 'neon' ? { x: C.r.left, y: C.r.top + 18 } : v === 'sun' ? { x: C.cx, y: C.r.top + 14 } : { x: C.cx, y: C.cy };
+      return [appearStep(C.S),
+        { d: 520, f: function (p) { var e = p < .8 ? eOut(p / .8) * 1.03 : lerp(1.03, 1, (p - .8) / .2); L.cord.style.height = (by * e) + 'px'; at(L.bulb, bx, by * e, 1, 1); } },
+        { d: 520, f: moveTip(C.S, { x: bx + 26, y: gy + 8 }, 25, -36, 60) },
+        { d: 220, f: function (p) { M.w.a = -36 + 16 * Math.sin(p * PI); }, done: function () { L.bulb.classList.add('on'); burst(bx + 22, gy, 6, 2); } },
+        { d: 380, f: function (p, now) { L.bulb.classList.toggle('on', p > .4 || (Math.floor(now / 70) % 2 === 0)); } },
+        { d: 420, start: function () { L.s.classList.add('morph'); }, f: function (p) {           // the bulb turns into an LED
+            var e = ease(p); at(L.bulb, bx, by, 1 - .5 * e, 1 - e); at(L.form, bx, gy, .35 + .65 * e, e); } },
+        { d: 650, start: function () { M.emit = 0; }, f: function (p) {                                // …and slides behind the card
+            var e = ease(p); L.cord.style.height = (by * (1 - e)) + 'px';
+            var arc = Math.sin(e * PI) * -30; at(L.form, lerp(bx, target.x, e) + arc * (v === 'neon' ? 1 : 0), lerp(gy, target.y, e), 1 - (v === 'neon' ? .4 * e : .15 * e), 1);
+            var tw = tipNow(); setTip(lerp(tw.x, tw.x + 2, e), tw.y, M.w.a); },
+          done: function () { L.s.classList.add('lit'); reveal(el, 'rise'); el.classList.add('blit', 'bl-' + v); } },
+        { d: 420, f: function (p) { L.form.style.opacity = 1 - p; } },
+        leaveStep(560)];
+    };
+  }
+  ['glow', 'ring', 'tube', 'neon', 'sun'].forEach(function (v) { T[v] = practical(v); });
+
+  /* sparkle flick + a light that stays on the card (four looks) */
+  function sparkWith(h) { return function (el, C) { var s = T.spark(el, C), fl = s[4], d0 = fl.done; fl.done = function () { d0(); el.classList.add('hl', 'hl-' + h); }; return s; }; }
+  ['glow', 'surface', 'spot', 'rim'].forEach(function (h) { T['s-' + h] = sparkWith(h); });
+
+  /* sparkle flick, then a little spot lives inside the card */
+  function spotRig(el, v) {
+    var card = $('.mini', el), sp = $('.mspot i', el); if (!card || !sp) return;
+    clearTimeout(el._spT); el._spT = null;
+    sp.style.left = ''; sp.style.top = ''; card.classList.remove('moved');
+    var rowsAt = function () { var cr = card.getBoundingClientRect(); return Array.prototype.map.call(card.querySelectorAll('.mr'), function (r) { var b = r.getBoundingClientRect(); return { el: r, y: b.top - cr.top + b.height / 2 }; }); };
+    if (v === 'rows') {
+      var R = rowsAt(), k = 0;
+      var go = function (i) { var rr = rowsAt()[i]; if (rr) { sp.style.top = rr.y + 'px'; sp.style.left = '42%'; } };
+      (function step() { if (!el.classList.contains('open')) return; go(k); k++; if (k < R.length) el._spT = setTimeout(step, 520); else el._spT = setTimeout(function () { go(0); }, 620); })();
+      if (!card._rowsBound) { card._rowsBound = 1; card.addEventListener('mouseover', function (e) { if (!el.classList.contains('sp-rows')) return; var r = e.target.closest('.mr'); if (!r) return; clearTimeout(el._spT); var rr = rowsAt().filter(function (x) { return x.el === r; })[0]; if (rr) { sp.style.top = rr.y + 'px'; sp.style.left = '42%'; } }); }
+    }
+    if (v === 'follow' && !el._followBound) {
+      el._followBound = 1;
+      el.addEventListener('mousemove', function (e) { if (!el.classList.contains('sp-follow')) return; var cr = card.getBoundingClientRect(); card.classList.add('moved'); sp.style.left = (e.clientX - cr.left) + 'px'; sp.style.top = (e.clientY - cr.top) + 'px'; });
+    }
+  }
+  ['sweep', 'pan', 'bar', 'follow', 'rows'].forEach(function (v) {
+    T['p-' + v] = function (el, C) { var s = T.spark(el, C), fl = s[4], d0 = fl.done; fl.done = function () { d0(); el.classList.add('hl', 'sp', 'sp-' + v); setTimeout(function () { spotRig(el, v); }, 350); }; return s; };
+  });
 
   /* ---------- public ---------- */
   function open(el, ev, kind, openOverlay) {
@@ -463,12 +530,19 @@
     M.parts = []; M.trail = []; M.trailA = 0; M.glow = 0; M.emit = 0; M.emitC = null; M.flash = 0; M.full = 0; M.fx = []; M.glowC = '255,220,160'; M.flashC = '255,245,225';
     [M.hmi, M.led, M.pend, M.doors, M.board].forEach(function (e) { e.style.opacity = 0; }); M.doors.classList.remove('show', 'open'); M.read.style.opacity = 0;
     M.w.o = 0; M.w.s = 1;
+    M.min = ['glow', 'ring', 'tube', 'neon', 'sun'].indexOf(kind) >= 0;
+    el.className = el.className.replace(/(^|\s)(blit|bl-\w+|hl|hl-\w+|sp|sp-\w+)(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim(); var li = $('.lite', el); if (li) li.className = 'lite';
     run(T[kind](el, { r: r, cx: r.left + r.width / 2, cy: r.top + r.height / 2, S: S }));
   }
   function poof(el) {
     if (!M) return; var c = $('.mini', el); if (!c) return; var r = c.getBoundingClientRect(); el.classList.add('poof');
+    var els = [M.hmi, M.led, M.pend, M.doors, M.board, M.read], o0 = els.map(function (e) { return +e.style.opacity || 0; });
+    var fxs = M.fx.slice(), w0 = M.w.o, t0 = M.trailA;
+    M.steps = [{ d: 280, f: function (p) { els.forEach(function (e, i) { e.style.opacity = o0[i] * (1 - p); }); M.w.o = w0 * (1 - p); M.trailA = t0 * (1 - p); M.emit = 0; },
+      done: function () { M.trail = []; M.doors.classList.remove('show', 'open'); M.pend.classList.remove('lit'); } }];
+    if (fxs.length) M.fx = fxs.map(function (f) { var k = 1; return function (ctx, now) { k *= .86; ctx.save(); ctx.globalAlpha = k; f(ctx, now); ctx.restore(); return k > .03; }; });
     for (var k = 0; k < 70; k++) sp(r.left + rnd() * r.width, r.top + rnd() * r.height, { vx: (rnd() - .5) * 3, vy: (rnd() - .7) * 3, L: 30 + rnd() * 30, s: .7 + rnd() * 1.6, k: rnd() < .25 ? 'star' : 'dot', c: GOLD[(rnd() * 4) | 0], g: .04 });
-    run([]);
+    M.root.classList.add('on'); if (!M.raf) M.raf = requestAnimationFrame(frame);
   }
   window.Magic = { open: open, poof: poof, kinds: Object.keys(T) };
 })();
