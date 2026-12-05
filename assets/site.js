@@ -18,6 +18,7 @@
     };
     $$('[data-corridor]').forEach(function (cor) { applyOrder(cor, '.gp', cor.getAttribute('data-corridor') === 'gallery' ? 15 : 0); });
     $$('[data-index]').forEach(function (g) { applyOrder(g, '.pgrid', 0); });
+    $$('[data-pstrip]').forEach(function (g) { applyOrder(g, '.ps', g.getAttribute('data-pstrip') === 'home' ? 15 : 0); });
   }
 
   /* ---------- overlays (contact + lightbox) ---------- */
@@ -319,8 +320,8 @@
   /* ---------- BTS: lightbox groups + on-set crossfade ---------- */
   $$('[data-lb-group]').forEach(function (g) {
     var btns = $$('[data-full]', g).filter(function (b) { return !b.hasAttribute('aria-hidden'); });
-    var list = btns.map(function (b) { return { src: b.getAttribute('data-full'), cap: 'On set', alt: b.getAttribute('aria-label') }; });
-    $$('[data-full]', g).forEach(function (b, k) { b.addEventListener('click', function () { lightbox(list, k % list.length); }); });
+    var list = btns.map(function (b) { var c = b.getAttribute('data-cap'); return { src: b.getAttribute('data-full'), cap: c == null ? 'On set' : c, alt: b.getAttribute('aria-label') }; });
+    $$('[data-full]', g).forEach(function (b, k) { b.addEventListener('click', function (e) { if (g._dragged) { e.preventDefault(); return; } lightbox(list, k % list.length); }); });
   });
   $$('[data-onset]').forEach(function (o) {
     var fr = $$('.fr', o), k = 0, grp = o.parentNode.querySelector('[data-lb-group]');
@@ -525,4 +526,12 @@
   /* ---------- header follows on scroll ---------- */
   var head = $('.site-head');
   if (head) { var onS = function () { head.classList.toggle('scrolled', (window.scrollY || 0) > 24); }; addEventListener('scroll', onS, { passive: true }); onS(); }
+
+  /* ---------- drag-scroll photo strips (mouse); touch scrolls natively ---------- */
+  $$('[data-drag]').forEach(function (s) {
+    var down = false, x0 = 0, l0 = 0, moved = 0;
+    s.addEventListener('mousedown', function (e) { if (e.button) return; down = true; moved = 0; s._dragged = false; x0 = e.pageX; l0 = s.scrollLeft; s.classList.add('grab'); e.preventDefault(); });
+    addEventListener('mousemove', function (e) { if (!down) return; var dx = e.pageX - x0; moved = Math.max(moved, Math.abs(dx)); if (moved > 5) s._dragged = true; s.scrollLeft = l0 - dx; });
+    addEventListener('mouseup', function () { if (!down) return; down = false; s.classList.remove('grab'); setTimeout(function () { s._dragged = false; }, 0); });
+  });
 })();
