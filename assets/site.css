@@ -1256,3 +1256,19 @@ body{font-family:var(--sans);font-size:14.5px;font-feature-settings:normal;lette
 .cv-mini.blit .mr b{text-shadow:none}
 .cv-mini.sp .mspot{animation:none}
 .nav .nsep{width:1px;height:15px;background:currentColor;opacity:.55;align-self:center}
+/* header like Figma: name stacked over the line below, menu top-aligned, Contact ↗ */
+.site-head{align-items:flex-start;padding-top:22px;padding-bottom:18px}
+.brand{flex-direction:column;align-items:flex-start;gap:7px}
+.brand b{font-size:34px;line-height:.95}
+.brand span{font-size:12.5px;color:#a9a9a9}
+.nav{align-items:center;gap:26px;padding-top:4px}
+.nav a,.nav button{font-size:17px;font-weight:300;letter-spacing:-.015em}
+.nav .nsep{height:17px;opacity:.6}
+.nav button .ar{display:inline-block;font-size:.8em;margin-left:2px;transform:translateY(-1px);transition:transform .25s}
+.nav button:hover .ar{transform:translate(2px,-3px)}
+.site-head.scrolled{padding-top:14px;padding-bottom:12px}
+.site-head.scrolled .brand span{display:none}
+.site-head.scrolled .brand b{font-size:26px}
+.brand b{transition:font-size .3s}
+.wk-h{margin:0 0 12px;font-weight:300;font-size:26px;letter-spacing:-.035em}
+@media (max-width:900px){.site-head{gap:12px}.brand b{font-size:28px}.brand span{display:block;font-size:11.5px}.nav{gap:15px;padding-top:0}.nav a,.nav button{font-size:15px}.site-head.scrolled .brand b{font-size:22px}}
