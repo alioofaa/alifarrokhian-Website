@@ -142,6 +142,14 @@
   window.__magicTry = function (kind, ev) { var c = $('#contact'); if (c) magicOpen(c, ev, kind); };
   var contact = $('#contact');
   var modals = $$('.modal-bg').filter(function (m) { return !m.classList.contains('demo'); });
+
+  /* contact card: slight tilt + sheen with the mouse */
+  $$('[data-tilt]').forEach(function (c) {
+    if (matchMedia('(hover:none)').matches) return;
+    c.addEventListener('mousemove', function (e) { var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      c.style.setProperty('--rx', ((x - .5) * 10).toFixed(2) + 'deg'); c.style.setProperty('--ry', ((.5 - y) * 8).toFixed(2) + 'deg'); c.style.setProperty('--sx', x * 100 + '%'); c.style.setProperty('--sy', y * 100 + '%'); });
+    c.addEventListener('mouseleave', function () { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+  });
   $$('[data-contact]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); if (contact) magicOpen(contact, e, null); }); });
   $$('[data-open]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); var m = document.getElementById(b.getAttribute('data-open')); if (m) openOverlay(m); }); });
   modals.forEach(function (m) {
