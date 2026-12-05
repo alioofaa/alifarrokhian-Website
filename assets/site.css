@@ -1255,3 +1255,4 @@ body{font-family:var(--sans);font-size:14.5px;font-feature-settings:normal;lette
 .cv-mini .mr:hover{background:rgba(255,255,255,.05)}
 .cv-mini.blit .mr b{text-shadow:none}
 .cv-mini.sp .mspot{animation:none}
+.nav .nsep{width:1px;height:15px;background:currentColor;opacity:.55;align-self:center}
