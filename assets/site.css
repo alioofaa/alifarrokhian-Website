@@ -1293,3 +1293,6 @@ body{font-family:var(--sans);font-size:14.5px;font-feature-settings:normal;lette
 .so .po-im{aspect-ratio:16/9}
 .so .po.home::after{content:"Header image";position:absolute;right:8px;top:8px;padding:4px 8px;border-radius:999px;background:#f2c46d;color:#0b0b0b;font-size:10px;font-weight:600}
 @media (max-width:600px){.so .po-list{grid-template-columns:1fr 1fr}.so-pick{margin-left:0}}
+/* project header image: always full width, never letterboxed */
+.p-hero{width:100%;max-width:none;aspect-ratio:auto;height:min(56.25vw,88vh);min-height:0;max-height:none;overflow:hidden;background:#000}
+.p-hero picture,.p-hero img{display:block;width:100%;height:100%;object-fit:cover}
