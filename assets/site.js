@@ -150,6 +150,13 @@
       c.style.setProperty('--rx', ((x - .5) * 10).toFixed(2) + 'deg'); c.style.setProperty('--ry', ((.5 - y) * 8).toFixed(2) + 'deg'); c.style.setProperty('--sx', x * 100 + '%'); c.style.setProperty('--sy', y * 100 + '%'); });
     c.addEventListener('mouseleave', function () { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
   });
+
+  /* images can be viewed and opened large, but not saved (no right-click menu, no dragging, no long-press) */
+  var noSave = function (e) { var t = e.target; if (t && (t.tagName === 'IMG' || t.tagName === 'PICTURE' || (t.closest && t.closest('picture,#lightbox .lb-img,.slide,[data-full],.pstrip,.hero')))) e.preventDefault(); };
+  document.addEventListener('contextmenu', noSave);
+  document.addEventListener('dragstart', function (e) { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
+  var tagImgs = function () { $$('img').forEach(function (i) { i.setAttribute('draggable', 'false'); }); };
+  tagImgs(); addEventListener('load', tagImgs);
   $$('[data-contact]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); if (contact) magicOpen(contact, e, null); }); });
   $$('[data-open]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); var m = document.getElementById(b.getAttribute('data-open')); if (m) openOverlay(m); }); });
   modals.forEach(function (m) {

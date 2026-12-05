@@ -1314,3 +1314,7 @@ body{font-family:var(--sans);font-size:14.5px;font-feature-settings:normal;lette
 .bcard .bl span{display:flex;gap:7px;color:#8a8a8a}.bcard .bl i{font-style:normal}
 .bcard .bdot{position:absolute;right:22px;bottom:21px;width:8px;height:8px;border-radius:50%;background:#f3e3c8;box-shadow:0 0 0 4px rgba(243,227,200,.08),0 0 16px rgba(255,210,150,.5)}
 .cv-mini.open .bcard>.bn,.cv-mini.open .bcard>.bl{animation:mrIn .5s cubic-bezier(.2,.9,.3,1) both;animation-delay:.3s}.cv-mini.open .bcard>.bl{animation-delay:.38s}
+
+/* images: no saving via drag, long-press or selection */
+img,picture,.slide,.pf,#lightbox{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+img{-webkit-user-drag:none;user-drag:none}
