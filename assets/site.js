@@ -343,7 +343,7 @@
       var v = b.getAttribute('data-video'), f = document.createElement('iframe');
       f.src = v.indexOf('yt:') === 0
         ? 'https://www.youtube-nocookie.com/embed/' + v.slice(3) + '?autoplay=1&rel=0&playsinline=1'
-        : 'https://player.vimeo.com/video/' + v + '?autoplay=1&dnt=1';
+        : 'https://player.vimeo.com/video/' + v + (v.indexOf('?') < 0 ? '?' : '&') + 'autoplay=1&dnt=1';
       f.allow = 'autoplay; fullscreen; picture-in-picture; encrypted-media'; f.allowFullscreen = true; f.title = b.getAttribute('aria-label');
       f.referrerPolicy = 'strict-origin-when-cross-origin';
       var wrap = b.parentNode; wrap.removeChild(b); wrap.appendChild(f);
