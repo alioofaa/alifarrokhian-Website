@@ -1321,3 +1321,39 @@ img{-webkit-user-drag:none;user-drag:none}
 /* trick a bit faster */
 .cv-mini.rv-spark .mini{animation-duration:.58s}
 .cv-mini.open .bcard>.bn{animation-duration:.4s;animation-delay:.18s}.cv-mini.open .bcard>.bl{animation-duration:.4s;animation-delay:.24s}
+
+/* ===== photography: under the spot + white-cube index ===== */
+.phm{--fy:74%}
+.xmh{position:relative;height:calc(100svh - var(--hh,99px));min-height:540px;overflow:clip;background:#0d0c0b;user-select:none}
+.xmh .wallbg{position:absolute;inset:0;background:radial-gradient(ellipse 40% 70% at 50% 25%,#24211d,#141311 60%,#0d0c0b)}
+.xmh .floorL{position:absolute;left:0;right:0;top:var(--fy);bottom:0;z-index:1;background:linear-gradient(180deg,rgba(14,13,12,.80),rgba(10,10,9,.93) 60%,#0a0a09);box-shadow:0 -1px 0 rgba(255,255,255,.045)}
+.xmh .floorL::before{content:"";position:absolute;left:0;right:0;top:-7px;height:7px;background:#0b0a09}
+.xmh .xst{position:absolute;inset:0}
+.xmh .it{position:absolute;left:0;top:0;z-index:2;filter:brightness(.22);transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity 1s,filter 1s;will-change:transform}
+.xmh .it.on{filter:none}
+.xmh .it.on::before{content:"";position:absolute;left:-30%;right:-30%;top:-55%;height:150%;pointer-events:none;background:radial-gradient(ellipse 45% 55% at 50% 25%,rgba(255,238,210,.15),transparent 72%)}
+.xmh .pf{position:relative;display:block;width:100%;height:100%;border:0;cursor:pointer;padding:3px;background:#0a0a0a;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 1px 1px rgba(0,0,0,.6),0 18px 26px -12px rgba(0,0,0,.72),0 50px 80px -40px rgba(0,0,0,.6)}
+.xmh .pf picture,.xmh .pf img{display:block;width:100%;height:100%;object-fit:cover}
+.xmh .rf{position:absolute;left:3px;right:3px;top:calc(100% + var(--g,40px));height:100%;background-size:cover;background-position:center;transform:scaleY(-1);opacity:.22;filter:blur(2px);pointer-events:none;
+  -webkit-mask:linear-gradient(0deg,#000,transparent 50%);mask:linear-gradient(0deg,#000,transparent 50%)}
+.xmh .sp-spot{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(ellipse 22% 60% at 50% 34%,rgba(255,236,205,.09),transparent 70%),radial-gradient(ellipse 18% 4% at 50% calc(var(--fy) + 4%),rgba(255,236,205,.07),transparent 70%)}
+.mh-foot{position:absolute;left:var(--pad);right:var(--pad);bottom:22px;z-index:20;display:flex;align-items:flex-end;justify-content:space-between;gap:20px;font-size:12.5px;color:#cfcac2;pointer-events:none}
+.mh-foot>*{pointer-events:auto}
+.mh-t{display:flex;flex-direction:column;gap:3px;margin:0;font:inherit;color:#cfcac2}.mh-t em{font-style:normal;color:#85807a}
+.mh-ar{display:flex;gap:6px}.mh-ar button{width:38px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:none;color:#cfcac2;cursor:pointer;transition:background .3s}
+.mh-ar button:hover{background:rgba(255,255,255,.08)}
+.mh-ix{color:#cfcac2}
+.ix{background:linear-gradient(180deg,#e9e8e4,#e4e3de);color:#1b1b1b;padding:50px var(--pad) 160px;scroll-margin-top:var(--hh,99px)}
+.ix-h{display:flex;justify-content:space-between;font-size:12.5px;color:#55534f;margin:0 auto 80px;max-width:1500px}
+.ix-cl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:64px 70px;max-width:1500px;margin:0 auto}
+.ix .pgrid.pix{flex:none;width:auto;margin:0;height:calc(var(--h) * min(1, 100vw / 1500px));aspect-ratio:var(--ar);background:#d8d6d1;
+  box-shadow:0 1px 1px rgba(0,0,0,.16),0 16px 20px -10px rgba(0,0,0,.26),0 52px 70px -38px rgba(0,0,0,.32);transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.ix .pgrid.pix:hover{transform:translateY(-3px);box-shadow:0 1px 1px rgba(0,0,0,.16),0 22px 26px -12px rgba(0,0,0,.3),0 64px 80px -40px rgba(0,0,0,.36)}
+.ix .pgrid.pix picture,.ix .pgrid.pix img{display:block;width:100%;height:100%;object-fit:cover}
+.ix .pgrid.pix:hover img{opacity:1}
+@media (max-width:800px){
+  .xmh{min-height:480px}.mh-foot{bottom:16px}.mh-t em{display:none}
+  .ix{padding:34px 14px 110px}.ix-h{margin-bottom:40px}.ix-cl{gap:30px 18px}
+  .ix .pgrid.pix{height:auto;width:min(100%,calc(var(--h) * var(--ar) * .9))}
+}
