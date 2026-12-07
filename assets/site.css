@@ -1377,4 +1377,10 @@ img{-webkit-user-drag:none;user-drag:none}
 .bcard.paper .bdot{background:#191816;box-shadow:none;width:6px;height:6px}
 .cv-mini .mini.paper .mx{color:#3a3834}
 .bcard.paper .lt{position:absolute;inset:0;z-index:2;border-radius:inherit;pointer-events:none;
-  background:radial-gradient(circle 170px at var(--lx) var(--ly),rgba(255,224,176,.30),rgba(255,224,176,0) 62%),radial-gradient(circle 300px at var(--lx) var(--ly),transparent 25%,rgba(40,28,16,.24) 100%)}
+  background:radial-gradient(circle 190px at var(--lx) var(--ly),rgba(255,196,120,.34),rgba(255,206,140,0) 64%),radial-gradient(circle 340px at var(--lx) var(--ly),transparent 35%,rgba(40,28,16,.11) 100%)}
+
+.bcard.paper .bl{font-size:15px;gap:4px}
+.bcard.paper .bl .bm{display:flex;align-items:center;gap:10px;color:inherit}
+.bcard.paper .bcp{border:1px solid rgba(25,24,22,.22);background:none;color:#5e5a52;border-radius:999px;padding:2px 9px;font:400 11px var(--sans);cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.bcard.paper .bcp:hover{color:#191816;border-color:rgba(25,24,22,.5)}
+.cv-mini .mini.bcard.paper{width:min(340px,calc(100vw - 32px))}
