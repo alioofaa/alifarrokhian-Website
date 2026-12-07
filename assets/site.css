@@ -1402,3 +1402,4 @@ img{-webkit-user-drag:none;user-drag:none}
 .bcard.paper .bcp .i-ok{opacity:0;transform:scale(.6)}
 .bcard.paper .bcp.ok .i-cp{opacity:0;transform:scale(.6)}.bcard.paper .bcp.ok .i-ok{opacity:1;transform:none;color:#ece9e3}
 .bcard.paper .bl .bm{gap:6px}
+.bcard.paper.dark .bnm{font-size:14px;color:#b4b0a9;margin-top:-10px;letter-spacing:-.005em}
