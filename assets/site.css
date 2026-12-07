@@ -1364,3 +1364,4 @@ img{-webkit-user-drag:none;user-drag:none}
 .bcard.lb .bt{margin-top:-20px}
 .bcard .bnm{font-size:11.5px;color:#8a8a8a;margin-top:-14px}
 .bcard.lc .bt{margin:-8px 0 0;font-size:12px;max-width:230px}
+.cv-mini.open .bcard>.bnm{animation:mrIn .4s cubic-bezier(.2,.9,.3,1) both;animation-delay:.28s}
