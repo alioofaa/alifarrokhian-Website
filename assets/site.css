@@ -1357,3 +1357,6 @@ img{-webkit-user-drag:none;user-drag:none}
   .ix{padding:34px 14px 110px}.ix-h{margin-bottom:40px}.ix-cl{gap:30px 18px}
   .ix .pgrid.pix{height:auto;width:min(100%,calc(var(--h) * var(--ar) * .9))}
 }
+.bcard .bt{margin:-16px 0 0;font-size:13px;line-height:1.4;font-weight:300;color:#ededed;max-width:250px}
+.bcard .bt span{display:block;color:#8a8a8a}
+.cv-mini.open .bcard>.bt{animation:mrIn .4s cubic-bezier(.2,.9,.3,1) both;animation-delay:.21s}
