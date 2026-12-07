@@ -184,6 +184,10 @@
   $$('[data-copy]').forEach(function (copy) {
     copy.addEventListener('click', function () {
       var t = copy.getAttribute('data-copy');
+      if (copy.classList.contains('bcp')) {
+        (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(function () {}).then(function () { copy.classList.add('ok'); setTimeout(function () { copy.classList.remove('ok'); }, 1600); });
+        return;
+      }
       (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { copy.textContent = 'Copied'; }, function () { copy.textContent = t; });
       setTimeout(function () { copy.textContent = 'Copy'; }, 2000);
     });

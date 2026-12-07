@@ -1396,3 +1396,9 @@ img{-webkit-user-drag:none;user-drag:none}
 .bcard.paper.dark .bcp{border-color:rgba(236,233,227,.22);color:#a9a59e}
 .bcard.paper.dark .bcp:hover{color:#fff;border-color:rgba(236,233,227,.5)}
 .bcard.paper.dark .lt{background:radial-gradient(circle 200px at var(--lx) var(--ly),rgba(255,255,255,.07),rgba(255,255,255,0) 65%),radial-gradient(circle 340px at var(--lx) var(--ly),transparent 35%,rgba(0,0,0,.25) 100%)}
+.bcard.paper .bcp{display:inline-grid;place-items:center;width:26px;height:26px;padding:0;border:0!important;border-radius:6px;background:none;color:#86827b;transition:color .2s,background .2s}
+.bcard.paper .bcp:hover{color:#ece9e3;background:rgba(255,255,255,.06)}
+.bcard.paper .bcp svg{grid-area:1/1;transition:opacity .2s,transform .25s}
+.bcard.paper .bcp .i-ok{opacity:0;transform:scale(.6)}
+.bcard.paper .bcp.ok .i-cp{opacity:0;transform:scale(.6)}.bcard.paper .bcp.ok .i-ok{opacity:1;transform:none;color:#ece9e3}
+.bcard.paper .bl .bm{gap:6px}
