@@ -157,6 +157,25 @@
   document.addEventListener('dragstart', function (e) { if (e.target && e.target.tagName === 'IMG') e.preventDefault(); });
   var tagImgs = function () { $$('img').forEach(function (i) { i.setAttribute('draggable', 'false'); }); };
   tagImgs(); addEventListener('load', tagImgs);
+
+  /* contact card: the raking light follows the pointer, wanders by itself on touch or when idle */
+  (function () {
+    var cards = $$('[data-light]'); if (!cards.length) return;
+    var mx = -1, my = -1, last = 0, touch = matchMedia('(hover:none)').matches;
+    addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; last = performance.now(); }, { passive: true });
+    (function loop(t) {
+      cards.forEach(function (c, k) {
+        if (!c.offsetWidth) return;
+        var r = c.getBoundingClientRect(), tx, ty, idle = touch || mx < 0 || t - last > 2500;
+        if (idle) { tx = 50 + 42 * Math.sin(t / 2300 + k); ty = 40 + 34 * Math.sin(t / 1700 + k * 1.7); }
+        else { tx = (mx - r.left) / r.width * 100; ty = (my - r.top) / r.height * 100; }
+        tx = Math.max(-30, Math.min(130, tx)); ty = Math.max(-30, Math.min(130, ty));
+        c._x = c._x == null ? tx : c._x + (tx - c._x) * .08; c._y = c._y == null ? ty : c._y + (ty - c._y) * .08;
+        c.style.setProperty('--lx', c._x.toFixed(1) + '%'); c.style.setProperty('--ly', c._y.toFixed(1) + '%');
+      });
+      requestAnimationFrame(loop);
+    })(0);
+  })();
   $$('[data-contact]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); if (contact) magicOpen(contact, e, null); }); });
   $$('[data-open]').forEach(function (b) { b.addEventListener('click', function (e) { e.preventDefault(); var m = document.getElementById(b.getAttribute('data-open')); if (m) openOverlay(m); }); });
   modals.forEach(function (m) {
