@@ -1384,3 +1384,15 @@ img{-webkit-user-drag:none;user-drag:none}
 .bcard.paper .bcp{border:1px solid rgba(25,24,22,.22);background:none;color:#5e5a52;border-radius:999px;padding:2px 9px;font:400 11px var(--sans);cursor:pointer;transition:color .2s,border-color .2s,background .2s}
 .bcard.paper .bcp:hover{color:#191816;border-color:rgba(25,24,22,.5)}
 .cv-mini .mini.bcard.paper{width:min(340px,calc(100vw - 32px))}
+
+/* contact card: dark paper, neutral light */
+.cv-mini .mini.bcard.paper.dark{background:#121110!important;box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 0 0 1px #1f1e1c,0 2px 3px rgba(0,0,0,.5),0 30px 50px -22px rgba(0,0,0,.95)!important}
+.bcard.paper.dark::before{filter:invert(1);mix-blend-mode:screen;opacity:.16}
+.cv-mini .mini.paper.dark .bn,.cv-mini .mini.paper.dark .bl a{color:#ece9e3}
+.bcard.paper.dark .bl span,.bcard.paper.dark .bnm{color:#86827b}
+.bcard.paper.dark .bl a:hover{border-color:rgba(236,233,227,.5)}
+.bcard.paper.dark .bdot{background:#ece9e3}
+.cv-mini .mini.paper.dark .mx{color:#bdb9b2}
+.bcard.paper.dark .bcp{border-color:rgba(236,233,227,.22);color:#a9a59e}
+.bcard.paper.dark .bcp:hover{color:#fff;border-color:rgba(236,233,227,.5)}
+.bcard.paper.dark .lt{background:radial-gradient(circle 200px at var(--lx) var(--ly),rgba(255,255,255,.07),rgba(255,255,255,0) 65%),radial-gradient(circle 340px at var(--lx) var(--ly),transparent 35%,rgba(0,0,0,.25) 100%)}
