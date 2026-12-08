@@ -53,6 +53,14 @@ function valid_id($id): bool { return is_string($id) && preg_match('/^[A-Za-z0-9
 function b64url(string $b): string { return rtrim(strtr(base64_encode($b), '+/', '-_'), '='); }
 
 /* ---------- auth ---------- */
+function slugify(string $v): string {
+  $v = strtr(mb_strtolower_safe($v), ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss']);
+  if (function_exists('iconv')) { $x = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $v); if ($x !== false) $v = strtolower($x); }
+  $v = trim(preg_replace('/[^a-z0-9]+/', '-', $v), '-');
+  return rtrim(substr($v, 0, 40), '-');
+}
+function mb_strtolower_safe(string $v): string { return function_exists('mb_strtolower') ? mb_strtolower($v, 'UTF-8') : strtolower($v); }
+function rand_code(int $n): string { $c = 'abcdefghijkmnpqrstuvwxyz23456789'; $o = ''; for ($i = 0; $i < $n; $i++) $o .= $c[random_int(0, strlen($c) - 1)]; return $o; }
 function auth(): array { return jread('auth.json', ['hash' => null, 'tokens' => [], 'fails' => []]); }
 function set_cookie(string $v, int $exp): void {
   setcookie('afl_t', $v, ['expires' => $exp, 'path' => '/lists/', 'secure' => true, 'httponly' => true, 'samesite' => 'Strict']);
@@ -160,8 +168,9 @@ switch ($a) {
     require_auth(); if ($method !== 'POST') fail('POST only.', 405);
     $id = $body['list'] ?? ''; if (!valid_id($id) || !is_file(data_dir() . "/lists/$id.json")) fail('List not found.', 404);
     $label = trim((string)($body['label'] ?? '')); $label = function_exists('mb_substr') ? mb_substr($label, 0, 60) : substr($label, 0, 60);
-    $t = b64url(random_bytes(18));
-    $sh = jread('shares.json', []); $sh[$t] = ['list' => $id, 'label' => $label, 'created' => time(), 'views' => 0, 'seen' => null]; jwrite('shares.json', $sh);
+    $slug = slugify((string)($body['slug'] ?? '')); if ($slug === '') $slug = 'list';
+    $sh = jread('shares.json', []);
+    do { $t = $slug . '-' . rand_code(6); } while (isset($sh[$t])); $sh[$t] = ['list' => $id, 'label' => $label, 'created' => time(), 'views' => 0, 'seen' => null]; jwrite('shares.json', $sh);
     out(['token' => $t]);
   }
   case 'unshare': {
@@ -169,7 +178,7 @@ switch ($a) {
     $t = (string)($body['token'] ?? ''); $sh = jread('shares.json', []); unset($sh[$t]); jwrite('shares.json', $sh); out(['ok' => true]);
   }
   case 'view': {
-    $t = (string)($_GET['t'] ?? ''); if (!preg_match('/^[A-Za-z0-9_-]{20,40}$/', $t)) fail('This link is not valid.', 404);
+    $t = (string)($_GET['t'] ?? ''); if (!preg_match('/^[A-Za-z0-9_-]{8,80}$/', $t)) fail('This link is not valid.', 404);
     $sh = jread('shares.json', []); $s = $sh[$t] ?? null;
     if (!$s) { usleep(300000); fail('This link is no longer available.', 404); }
     $l = jread('lists/' . $s['list'] . '.json', null); if (!$l) fail('This link is no longer available.', 404);

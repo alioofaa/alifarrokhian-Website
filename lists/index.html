@@ -266,6 +266,8 @@ dialog::backdrop{background:rgba(10,10,12,.35);backdrop-filter:blur(2px);-webkit
 .sh-list{display:flex;flex-direction:column;gap:8px}
 .sh-row{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
 .sh-row b{font-weight:600;font-size:13.5px}.sh-row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.sh-slug{display:flex;align-items:center;height:36px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);padding:0 10px;font-size:14px;overflow:hidden}.sh-slug span{color:var(--muted);white-space:nowrap}.sh-slug input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;padding:0;color:inherit}.sh-slug:focus-within{border-color:var(--accent,currentColor)}
+.sh-row .url{display:block;color:var(--muted);font-size:12px;margin-top:2px;word-break:break-all}
 .sh-new{display:flex;gap:8px}.sh-new input{flex:1;height:36px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);padding:0 10px;font-size:14px}
 .viewer .ed-bar{margin-top:6px}.viewer .paper-wrap{max-width:860px;margin:0 auto}
 .viewer-note{color:var(--muted);font-size:12.5px;text-align:center;margin:18px 0 40px}
@@ -494,6 +496,7 @@ dialog::backdrop{background:rgba(10,10,12,.35);backdrop-filter:blur(2px);-webkit
     <div class="dlg-h"><h2>Share this list</h2><button class="ibtn" value="cancel" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
     <div class="dlg-b">
       <p class="hint" style="margin:0">Make a private link for one person, e.g. your DP. They see only this list — always the latest version — and can download it as PDF or copy it as text. No password, but nobody can guess the link. Delete it whenever you like.</p>
+      <label class="sh-slug"><span>alifarrokhian.com/lists/</span><input id="sh-slug" type="text" placeholder="project-name" autocomplete="off" spellcheck="false" maxlength="40"></label>
       <div class="sh-new"><input id="sh-label" type="text" placeholder="Who is it for? e.g. Stefan (DP)" autocomplete="off"><button class="btn primary" type="button" id="sh-make">Create link</button></div>
       <div class="sh-list" id="sh-list"></div>
     </div>
@@ -502,7 +505,7 @@ dialog::backdrop{background:rgba(10,10,12,.35);backdrop-filter:blur(2px);-webkit
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-msg"></span><button id="toast-btn" type="button" hidden>Undo</button></div>
 
-<script src="jspdf.umd.min.js"></script>
+<script src="/lists/jspdf.umd.min.js"></script>
 <script>
 (() => {
 'use strict';
@@ -675,7 +678,7 @@ function use(name) {
   }
   return capCache[name];
 }
-const API = 'api.php';
+const API = '/lists/api.php';
 async function api(a, body, q = '') {
   const r = await fetch(`${API}?a=${a}${q}`, body ? { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-AFL': '1' }, body: JSON.stringify(body) } : { credentials: 'same-origin', cache: 'no-store' });
   let d = null; try { d = await r.json(); } catch { }
@@ -1955,16 +1958,18 @@ $('#s-import').onchange = async e => {
 window.addEventListener('pagehide', flushSave);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
 /* ================= share links ================= */
-const shareUrl = t => `${location.origin}${location.pathname.replace(/index\.html$/, '')}?v=${t}`;
+const shareUrl = t => `${location.origin}/lists/${t}`;
+const slugify = v => String(v || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+  .normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
 async function openShare() {
   if (!cur) return; flushSave();
-  $('#sh-label').value = ''; $('#dlg-share').showModal(); await renderShares();
+  $('#sh-label').value = ''; $('#sh-slug').value = slugify(listTitle(cur)); $('#dlg-share').showModal(); await renderShares();
 }
 async function renderShares() {
   const box = $('#sh-list'); box.innerHTML = '<p class="hint" style="margin:0">Loading…</p>';
   try {
     const { shares } = await api('shares', null, '&list=' + encodeURIComponent(cur.id));
-    box.innerHTML = shares.length ? shares.map(x => `<div class="sh-row"><div><b>${esc(x.label || 'Link')}</b><small>Created ${relTime(x.created * 1000)} · ${x.views ? `opened ${x.views}× · last ${relTime(x.seen * 1000)}` : 'not opened yet'}</small></div>
+    box.innerHTML = shares.length ? shares.map(x => `<div class="sh-row"><div><b>${esc(x.label || 'Link')}</b><span class="url">${esc(shareUrl(x.token).replace(/^https?:\/\//, ''))}</span><small>Created ${relTime(x.created * 1000)} · ${x.views ? `opened ${x.views}× · last ${relTime(x.seen * 1000)}` : 'not opened yet'}</small></div>
       <button class="btn sm" type="button" data-copy="${esc(x.token)}">${icon('copy')}<span class="hide-sm">Copy link</span></button>
       <button class="btn sm icon danger" type="button" data-unshare="${esc(x.token)}" title="Delete link" aria-label="Delete link">${icon('trash')}</button></div>`).join('')
       : '<p class="hint" style="margin:0">No links for this list yet.</p>';
@@ -1976,9 +1981,11 @@ async function copyLink(t) {
   catch { prompt('Copy this link:', u); }
 }
 $('#sh-make').onclick = async () => {
-  try { const { token } = await api('share', { list: cur.id, label: $('#sh-label').value.trim() }); $('#sh-label').value = ''; await renderShares(); copyLink(token); }
+  try { const { token } = await api('share', { list: cur.id, label: $('#sh-label').value.trim(), slug: slugify($('#sh-slug').value) || slugify(listTitle(cur)) }); $('#sh-label').value = ''; await renderShares(); copyLink(token); }
   catch (e) { toast(e.code === 'auth' ? 'Please sign in again.' : 'Could not create the link.'); }
 };
+$('#sh-slug').addEventListener('blur', e => { e.target.value = slugify(e.target.value); });
+$('#sh-slug').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#sh-make').click(); } });
 $('#sh-label').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#sh-make').click(); } });
 $('#sh-list').addEventListener('click', async e => {
   const c = e.target.closest('[data-copy]'); if (c) return copyLink(c.dataset.copy);
@@ -2064,7 +2071,8 @@ async function startViewer(token) {
 window.addEventListener('pagehide', flushSave);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
 (async function boot() {
-  const vt = new URLSearchParams(location.search).get('v');
+  const pm = location.pathname.match(/^\/lists\/([A-Za-z0-9_-]{8,80})\/?$/);
+  const vt = (pm && pm[1] !== 'index') ? pm[1] : new URLSearchParams(location.search).get('v');
   if (vt) return startViewer(vt);
   try {
     const st = await api('state');
