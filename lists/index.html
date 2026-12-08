@@ -73,6 +73,8 @@ svg.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .btn.sm{height:30px;padding:0 10px;font-size:12.5px}
 .btn.danger{color:var(--danger)}
 .btn.icon{width:32px;padding:0}
+.btn:disabled{opacity:.35;cursor:default;pointer-events:none}
+.ur{display:inline-flex;gap:2px}
 .ibtn{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:0;background:transparent;color:var(--faint);flex:none}
 .ibtn:hover:not(:disabled){background:var(--surface-2);color:var(--text)}
 .ibtn.on{color:var(--text);background:var(--surface-2)}
@@ -400,6 +402,8 @@ dialog::backdrop{background:rgba(10,10,12,.35);backdrop-filter:blur(2px);-webkit
   <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
   <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 000 11H13"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M10 14L21 3M21 3l-7 18-4-7-7-4 18-7z"/></symbol>
 </svg>
 
@@ -734,8 +738,56 @@ async function persist(l) {
 let saveTimer = null, prevTimer = null;
 function scheduleSave() { clearTimeout(saveTimer); setStatus('saving', 'Editing…'); saveTimer = setTimeout(() => cur && persist(cur), 650); }
 function flushSave() { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; if (cur) persist(cur); } }
+/* ---------- undo / redo ---------- */
+const hist = { id: null, undo: [], redo: [], last: null, el: null, t: 0, busy: false };
+const snapOf = l => JSON.stringify({ ...l, updatedAt: 0 });
+function histReset() { Object.assign(hist, { id: cur ? cur.id : null, undo: [], redo: [], last: cur ? snapOf(cur) : null, el: null, t: 0 }); histButtons(); }
+function histButtons() { const u = $('#ed-undo'), r = $('#ed-redo'); if (u) u.disabled = !hist.undo.length; if (r) r.disabled = !hist.redo.length; }
+function histRecord(structural) {
+  if (hist.busy || !cur || hist.id !== cur.id) return;
+  const now = snapOf(cur); if (now === hist.last) return;
+  const el = document.activeElement, t = Date.now();
+  // typing in the same field counts as one step until you pause or move on
+  const same = !structural && el && el === hist.el && t - hist.t < 1500;
+  if (!same) { hist.undo.push(hist.last); if (hist.undo.length > 200) hist.undo.shift(); }
+  hist.redo = []; hist.last = now; hist.el = structural ? null : el; hist.t = t;
+  histButtons();
+}
+function focusSelOf(el) {
+  if (!el || !main.contains(el)) return null;
+  const a = ['bind', 'ff', 'cf', 'if', 'est'].find(k => el.dataset && el.dataset[k] != null); if (!a) return null;
+  const attr = `[data-${a}="${el.dataset[a]}"]`;
+  const host = el.closest('[data-iid]') || el.closest('[data-fid]') || el.closest('[data-cid]');
+  if (!host) return attr;
+  const k = host.dataset.iid ? 'iid' : host.dataset.fid ? 'fid' : 'cid';
+  return `[data-${k}="${host.dataset[k]}"] ${attr}`;
+}
+function undoRedo(redo) {
+  if (!cur || view !== 'editor' || hist.id !== cur.id) return;
+  const from = redo ? hist.redo : hist.undo, to = redo ? hist.undo : hist.redo;
+  if (!from.length) return toast(redo ? 'Nothing to redo' : 'Nothing to undo');
+  const sel = focusSelOf(document.activeElement);
+  to.push(snapOf(cur));
+  const snap = from.pop(), r = JSON.parse(snap); r.updatedAt = Date.now();
+  const i = lists.findIndex(l => l.id === r.id); if (i >= 0) lists[i] = r;
+  cur = r; hist.last = snap; hist.el = null; hist.t = 0;
+  hist.busy = true;
+  try { touch(true, sel && main.querySelector(sel) ? sel : undefined); updateEdTitle(); renderEstimate(true); }
+  finally { hist.busy = false; }
+  histButtons();
+}
+document.addEventListener('keydown', e => {
+  if (view !== 'editor' || !cur || !(e.metaKey || e.ctrlKey) || e.altKey) return;
+  const k = e.key.toLowerCase(), t = e.target;
+  if (document.querySelector('dialog[open]')) return;
+  // text typed into an "add item" box that isn't added yet keeps the normal text undo
+  if (t.classList?.contains('quick-in') && t.value) return;
+  if (k === 'z') { e.preventDefault(); undoRedo(e.shiftKey); }
+  else if (k === 'y' && e.ctrlKey && !e.metaKey) { e.preventDefault(); undoRedo(true); }
+});
 function touch(structural, focusSel) {
   if (!cur) return;
+  histRecord(structural);
   cur.updatedAt = Date.now();
   scheduleSave();
   if (structural) { buildDatalists(); renderEditorForm(focusSel); renderPreview(); }
@@ -890,6 +942,7 @@ function openEditor(id, fresh) {
       <button class="btn ghost sm" type="button" id="ed-back">${icon('back')} All lists</button>
       <div class="ttl"><div class="eyebrow" id="ed-type"></div><div class="t" id="ed-title"></div></div>
       <div class="acts">
+        <span class="ur"><button class="btn sm icon" type="button" id="ed-undo" title="Undo (⌘Z / Ctrl+Z)" aria-label="Undo" disabled>${icon('undo')}</button><button class="btn sm icon" type="button" id="ed-redo" title="Redo (⇧⌘Z / Ctrl+Y)" aria-label="Redo" disabled>${icon('redo')}</button></span>
         <button class="est-pill" type="button" id="est-pill" title="Your private cost estimate — never exported"></button>
         <button class="btn sm" type="button" id="ed-share" title="Send a private link to this list">${icon('send')}<span class="hide-sm">Share</span></button>
         <button class="btn sm" type="button" id="ed-copytext" title="Copy as plain text for an email">${icon('text')}<span class="hide-sm">Copy as text</span></button>
@@ -911,6 +964,9 @@ function openEditor(id, fresh) {
   $('#ed-pdf').onclick = downloadPdf;
   $('#ed-copytext').onclick = copyText;
   $('#ed-share').onclick = openShare;
+  $('#ed-undo').onclick = () => undoRedo(false);
+  $('#ed-redo').onclick = () => undoRedo(true);
+  histReset();
   $('#ed-dup').onclick = () => duplicateList(cur.id, true);
   $('#ed-del').onclick = () => deleteList(cur.id);
   $$('.pane-switch [data-pane]').forEach(b => {
