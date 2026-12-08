@@ -1996,7 +1996,7 @@ function renderAuth(setup) {
     <p>${setup ? 'Enter the setup code you got from Claude and choose your password. You only do this once.' : 'Private — sign in to see your lists.'}</p>
     <input type="text" name="username" value="Ali" autocomplete="username" hidden>
     ${setup ? '<label class="fld"><span>Setup code</span><input id="au-code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>' : ''}
-    <label class="fld"><span>${setup ? 'New password' : 'Password'}</span><input id="au-pw" type="password" autocomplete="${setup ? 'new-password' : 'current-password'}" minlength="${setup ? 8 : 1}" required></label>
+    <label class="fld"><span>${setup ? 'New password' : 'Password'}</span><input id="au-pw" type="password" autocomplete="${setup ? 'new-password' : 'current-password'}" minlength="1" required></label>
     ${setup ? '<label class="fld"><span>Repeat password</span><input id="au-pw2" type="password" autocomplete="new-password" required></label>' : ''}
     <div class="err" id="au-err"></div>
     <button class="btn primary" type="submit" style="height:40px">${setup ? 'Save and open my lists' : 'Sign in'}</button>

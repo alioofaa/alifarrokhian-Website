@@ -98,7 +98,7 @@ switch ($a) {
     throttle($au);
     $code = strtoupper(trim((string)($body['code'] ?? '')));
     if (!hash_equals(SETUP_CODE_SHA256, hash('sha256', $code))) { failed_attempt($au); fail('The setup code is not right.', 403); }
-    $pw = (string)($body['password'] ?? ''); if (strlen($pw) < 8) fail('Use at least 8 characters.');
+    $pw = (string)($body['password'] ?? ''); if (strlen($pw) < 1) fail('Enter a password.');
     $au['hash'] = password_hash($pw, PASSWORD_DEFAULT); $au['fails'] = [];
     issue_token($au); jwrite('auth.json', $au); out(['ok' => true]);
   }
@@ -119,7 +119,7 @@ switch ($a) {
     require_auth(); if ($method !== 'POST') fail('POST only.', 405);
     $au = auth(); throttle($au);
     if (!password_verify((string)($body['old'] ?? ''), $au['hash'])) { failed_attempt($au); fail('Current password is wrong.', 403); }
-    $pw = (string)($body['password'] ?? ''); if (strlen($pw) < 8) fail('Use at least 8 characters.');
+    $pw = (string)($body['password'] ?? ''); if (strlen($pw) < 1) fail('Enter a password.');
     $au['hash'] = password_hash($pw, PASSWORD_DEFAULT); $au['tokens'] = []; issue_token($au); jwrite('auth.json', $au); out(['ok' => true]);
   }
 
