@@ -1,0 +1,12 @@
+DirectoryIndex index.html
+Options -Indexes
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+  Header always set Referrer-Policy "no-referrer"
+  <FilesMatch "\.(html|php)$">
+    Header set Cache-Control "no-store"
+  </FilesMatch>
+</IfModule>
+<FilesMatch "^(orig\.html|backup\.json|setup_code\.txt)$">
+  Require all denied
+</FilesMatch>
