@@ -273,6 +273,49 @@ dialog::backdrop{background:rgba(10,10,12,.35);backdrop-filter:blur(2px);-webkit
 .sh-new{display:flex;gap:8px}.sh-new input{flex:1;height:36px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);padding:0 10px;font-size:14px}
 .viewer .ed-bar{margin-top:6px}.viewer .paper-wrap{max-width:860px;margin:0 auto}
 .viewer-note{color:var(--muted);font-size:12.5px;text-align:center;margin:18px 0 40px}
+/* ===== shared-link page: same look as alifarrokhian.com ===== */
+@font-face{font-family:'Inter Tight';src:url(/assets/fonts/inter-tight-latin-wght-normal.woff2) format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+:root.site{color-scheme:dark;--bg:#0b0b0b;--text:#f2f2f2;--muted:#8a8a8a;--line:#222;--surface:#161616;--surface-2:#1b1b1b;--line-strong:#333;--accent:#f2f2f2;--on-accent:#0b0b0b;--shadow-lg:0 16px 40px rgba(0,0,0,.5)}
+:root.site body{background:#0b0b0b;color:#f2f2f2;font-family:'Inter Tight','Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14.5px;line-height:1.6;letter-spacing:-.003em;display:flex;flex-direction:column;min-height:100vh}
+:root.site .bar{display:none}
+:root.site main{flex:1;max-width:none;width:100%;padding:0;margin:0}
+.vh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px 24px;padding:22px 20px 18px}
+.vh a{color:inherit;text-decoration:none}
+.vbrand{display:flex;flex-direction:column;gap:7px}.vbrand b span{color:#8a8a8a;font-size:12.5px;font-weight:400;letter-spacing:0;margin-right:6px}.vbrand a{transition:opacity .2s}.vbrand a:hover{opacity:.7}
+.vlab{font-size:14.5px;color:#8a8a8a}
+.vby{font-size:14.5px;color:#8a8a8a}.vby a{color:#f2f2f2;transition:opacity .2s}.vby a:hover{opacity:.7}
+.vbrand b{font-size:34px;font-weight:300;letter-spacing:-.035em;line-height:.95}
+.vbrand span{font-size:12.5px;color:#a9a9a9;letter-spacing:-.005em}
+.vnav{display:flex;align-items:center;gap:26px;padding-top:4px}
+.vnav a{font-size:17px;font-weight:300;letter-spacing:-.015em;padding:2px 0;transition:opacity .2s}
+.vnav a:hover{opacity:.6}
+.vnav i{width:1px;height:17px;background:currentColor;opacity:.6}
+.vnav svg{margin-left:5px;transform:translateY(-3px)}
+.vinfo{display:grid;grid-template-columns:minmax(0,195px) minmax(0,1fr) auto;gap:10px 20px;align-items:start;padding:46px 20px 34px}
+.vinfo .vk{font-size:12.5px;color:#f2f2f2;padding-top:6px}
+.vinfo .vk small{display:block;color:#8a8a8a;font-size:12.5px}
+.vinfo h1{margin:0;font-size:34px;font-weight:300;letter-spacing:-.035em;line-height:1.02;overflow-wrap:anywhere}
+.vinfo .vm{display:block;margin-top:10px;font-size:12.5px;color:#8a8a8a}
+.vacts{display:flex;gap:22px;align-items:center;padding-top:6px;white-space:nowrap}
+.vacts button{background:none;border:0;padding:2px 0;color:#f2f2f2;font:inherit;font-size:15px;font-weight:300;letter-spacing:-.01em;cursor:pointer;display:inline-flex;align-items:center;gap:7px;border-bottom:1px solid transparent;transition:border-color .2s,opacity .2s}
+.vacts button:hover{border-color:currentColor}
+.vacts button.pri{border-bottom-color:rgba(242,242,242,.5)}
+.vacts svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.vpaper{padding:0 20px}
+.vpaper .paper-wrap{max-width:880px;margin:0 auto}
+.vpaper .paper{box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.vnote{text-align:center;color:#6f6f6f;font-size:12.5px;margin:26px 20px 0}
+.vfoot{margin-top:96px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px;padding:22px 20px 26px;border-top:1px solid #222;font-size:12.5px;color:#8a8a8a}
+.vfoot nav{display:flex;flex-wrap:wrap;gap:28px}
+.vfoot a{color:inherit;text-decoration:none}.vfoot a:hover{color:#f2f2f2}
+.vgone{max-width:560px;padding:80px 20px}
+.vgone h1{margin:0 0 12px;font-size:34px;font-weight:300;letter-spacing:-.035em}
+.vgone p{color:#8a8a8a;margin:0}
+@media (max-width:900px){.vbrand b{font-size:28px}.vlab{font-size:13.5px}.vby{font-size:13.5px}.vnav{gap:15px;padding-top:0}.vnav a{font-size:15px}
+  .vinfo{grid-template-columns:1fr;padding:34px 16px 26px;gap:6px}.vinfo .vk{padding:0}.vinfo h1{font-size:30px;margin-top:4px}.vacts{margin-top:14px;gap:20px}
+  .vh{padding:22px 16px 18px}.vpaper{padding:0 12px}.vfoot{padding:22px 16px 26px;margin-top:64px}}
+@media (max-width:700px){.vh{gap:6px 16px}}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 [hidden]{display:none!important}
@@ -2097,29 +2140,37 @@ async function startApp() {
 
 /* ================= read-only view for a shared link ================= */
 async function startViewer(token) {
-  document.body.classList.add('viewer');
-  $('#btn-settings').remove(); $('#btn-logout').remove(); $('#status').remove();
-  $('#brand').onclick = null; $('#brand').style.cursor = 'default';
+  document.body.classList.add('viewer'); document.documentElement.classList.add('site');
+  const arr = '<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 8L8 2M3.2 2H8v4.8" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const shell = (name, mail, inner) => `
+    <header class="vh">
+      <div class="vby">Shared by <a href="https://alifarrokhian.com/" title="alifarrokhian.com">${esc(name)}</a></div>
+      <span class="vlab">Lighting Equipment List</span>
+    </header>
+    ${inner}
+    <footer class="vfoot"><span>© ${esc(name)}</span><nav><a href="mailto:${esc(mail)}">${esc(mail)}</a><a href="https://www.instagram.com/alifarrokhian_" target="_blank" rel="noopener">Instagram</a><a href="/">alifarrokhian.com</a></nav></footer>`;
   try {
     const d = await api('view', null, '&t=' + encodeURIComponent(token));
     settings = { ...DEFAULT_SETTINGS, ...(d.settings || {}) }; settings.priceBook = {};
     cur = normalizeList(d.list); view = 'viewer';
-    const m = metaFields(cur);
-    document.title = `${[m.title, m.headline].filter(Boolean).join(' · ')} — ${settings.name || 'Equipment list'}`;
-    main.innerHTML = `
-      <div class="ed-bar">
-        <div class="ttl"><div class="eyebrow">${esc(settings.name ? 'Shared by ' + settings.name : 'Shared list')}</div><div class="t">${esc(listTitle(cur))}</div></div>
-        <div class="acts">
-          <button class="btn sm" type="button" id="v-text">${icon('text')}<span>Copy as text</span></button>
-          <button class="btn primary" type="button" id="v-pdf">${icon('pdf')} Download PDF</button>
+    const m = metaFields(cur), name = settings.name || 'Ali Farrokhian', mail = settings.email || 'mail@alifarrokhian.com';
+    document.title = `${[m.title, m.headline].filter(Boolean).join(' · ')} — ${name}`;
+    const sub = [m.production, ...m.meta.filter(x => /date|datum/i.test(x.label)).map(x => x.value)].filter(Boolean).join(' · ');
+    main.innerHTML = shell(name, mail, `
+      <section class="vinfo">
+        <div class="vk">${esc(m.title)}${m.eyebrow ? `<small>${esc(m.eyebrow)}</small>` : ''}</div>
+        <div><h1>${esc(m.headline || listTitle(cur))}</h1>${sub ? `<span class="vm">${esc(sub)}</span>` : ''}</div>
+        <div class="vacts">
+          <button type="button" id="v-text"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Copy as text</button>
+          <button type="button" class="pri" id="v-pdf"><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Download PDF</button>
         </div>
-      </div>
-      <div class="paper-wrap"><div id="paper"></div></div>
-      <p class="viewer-note">This is a private, read-only link. It always shows the latest version of the list.</p>`;
+      </section>
+      <div class="vpaper"><div class="paper-wrap"><div id="paper"></div></div></div>
+      <p class="vnote">Private link — always shows the latest version of this list.</p>`);
     $('#v-pdf').onclick = downloadPdf; $('#v-text').onclick = copyText;
     renderPreview();
   } catch (e) {
-    main.innerHTML = `<div class="auth"><h1>Link not available</h1><p>${esc(e.message || 'This link does not work any more.')} Ask for a new link if you still need the list.</p></div>`;
+    main.innerHTML = shell('Ali Farrokhian', 'mail@alifarrokhian.com', `<section class="vgone"><h1>Link not available</h1><p>${esc(e.message || 'This link does not work any more.')} Ask for a new link if you still need the list.</p></section>`);
   }
 }
 
